@@ -210,7 +210,7 @@ export default function App() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 19 }}>{activeTab === 'sewing' ? '✂️' : '🦐'}</span>
           <strong style={{ fontSize: 16 }}>
-            {activeTab === 'today' ? '今天' : activeTab === 'ponds' ? (selectedPondId ? '塘口日记' : '塘口') : activeTab === 'ledger' ? '账本' : activeTab === 'sewing' ? '女工计件' : '我的'}
+            {activeTab === 'today' ? '今天' : activeTab === 'ponds' ? (selectedPondId ? '塘口日记' : '塘口') : activeTab === 'ledger' ? '账本' : activeTab === 'sewing' ? '缝纫记账' : '我的'}
           </strong>
           <span
             style={{ width: 8, height: 8, borderRadius: '50%', background: isOnline ? 'var(--success)' : 'var(--warning)' }}
@@ -225,9 +225,9 @@ export default function App() {
             className="pill-btn"
             style={activeTab === 'sewing' ? { borderColor: '#E11D48', color: '#E11D48', background: 'rgba(225,29,72,0.1)' } : {}}
             onClick={() => setActiveTab((t) => (t === 'sewing' ? 'today' : 'sewing'))}
-            title="切换女工缝纫计件"
+            title="切换缝纫记账"
           >
-            <Scissors size={13} /> {activeTab === 'sewing' ? '虾塘' : '女工'}
+            <Scissors size={13} /> {activeTab === 'sewing' ? '虾塘' : '缝纫'}
           </button>
           <select className="pill-btn" value={systemYear} onChange={(e) => setSystemYear(Number(e.target.value))}>
             {yearList.map((y) => <option key={y} value={y}>{y}年</option>)}

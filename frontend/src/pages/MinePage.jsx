@@ -264,7 +264,7 @@ export default function MinePage({
           <Download size={17} color="var(--success)" /> 导出本地全量 JSON 备份
         </button>
         <button type="button" className="btn" style={{ justifyContent: 'flex-start', borderColor: 'rgba(225,29,72,0.35)', color: '#E11D48' }} onClick={onOpenSewing}>
-          <Scissors size={17} /> 打开女工缝纫计件工作台
+          <Scissors size={17} /> 打开缝纫计件工作台
         </button>
       </div>
 

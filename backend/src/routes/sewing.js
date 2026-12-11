@@ -6,7 +6,7 @@ import { authenticateToken } from '../middleware/auth.js';
 const router = express.Router();
 const uid = (prefix, existing) => String(existing || '').trim() || `${prefix}-${randomUUID()}`;
 
-// ── Workers (女工) ─────────────────────────────────────────────────────────────
+// ── Workers (工人) ─────────────────────────────────────────────────────────────
 router.get('/sewing/workers', authenticateToken, async (req, res) => {
   try {
     const rows = await dbAll('SELECT * FROM sewing_workers WHERE user_id = ? ORDER BY created_at ASC', [req.user.id]);
@@ -17,7 +17,7 @@ router.get('/sewing/workers', authenticateToken, async (req, res) => {
 router.post('/sewing/workers', authenticateToken, async (req, res) => {
   try {
     const { id, name, phone, note } = req.body;
-    if (!name?.trim()) return res.status(400).json({ error: '女工姓名不能为空。' });
+    if (!name?.trim()) return res.status(400).json({ error: '工人姓名不能为空。' });
     const wId = uid('sw-worker', id);
     const now = new Date().toISOString();
     await dbRun(
@@ -27,7 +27,7 @@ router.post('/sewing/workers', authenticateToken, async (req, res) => {
        WHERE sewing_workers.user_id = excluded.user_id`,
       [wId, req.user.id, name.trim(), phone || null, note || null, now.slice(0, 10), now]
     );
-    res.json({ message: '女工信息已保存', id: wId });
+    res.json({ message: '工人信息已保存', id: wId });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -159,7 +159,7 @@ router.get('/sewing/records', authenticateToken, async (req, res) => {
 router.post('/sewing/records', authenticateToken, async (req, res) => {
   const { id, workerId, batchId, date, photos, totalAmount, note, lines } = req.body;
   if (!workerId || !date || !Array.isArray(lines) || lines.length === 0) {
-    return res.status(400).json({ error: '女工、日期与做工明细不能为空。' });
+    return res.status(400).json({ error: '工人、日期与做工明细不能为空。' });
   }
   const rId = uid('sw-record', id);
   const now = new Date().toISOString();

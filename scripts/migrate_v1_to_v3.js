@@ -249,7 +249,7 @@ async function main() {
       const workers = await readAllOld(oldDb, 'SELECT * FROM sewing_workers');
       for (const w of workers) {
         await dbRun('INSERT OR REPLACE INTO sewing_workers (id, user_id, name, phone, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [w.id, pickUser(w.userId), w.name, w.phone || null, w.note || null, w.createdAt || nowIso.slice(0, 10), nowIso], newDb);
+          [w.id, pickUser(w.userId), w.name, w.phone ?? null, w.note ?? null, w.createdAt ?? nowIso.slice(0, 10), nowIso], newDb);
       }
       report.sewing_workers = workers.length;
     }
@@ -257,7 +257,7 @@ async function main() {
       const parts = await readAllOld(oldDb, 'SELECT * FROM sewing_parts');
       for (const p of parts) {
         await dbRun('INSERT OR REPLACE INTO sewing_parts (id, user_id, name, unit_price, note, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [p.id, pickUser(p.userId), p.name, p.unitPrice || 0, p.note || null, p.sortOrder || 0, nowIso], newDb);
+          [p.id, pickUser(p.userId), p.name, p.unitPrice ?? 0, p.note ?? null, p.sortOrder ?? 0, nowIso], newDb);
       }
       report.sewing_parts = parts.length;
     }
@@ -265,7 +265,7 @@ async function main() {
       const addons = await readAllOld(oldDb, 'SELECT * FROM sewing_addons');
       for (const a of addons) {
         await dbRun('INSERT OR REPLACE INTO sewing_addons (id, user_id, name, unit_price, note, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
-          [a.id, pickUser(a.userId), a.name, a.unitPrice || 0, a.note || null, nowIso], newDb);
+          [a.id, pickUser(a.userId), a.name, a.unitPrice ?? 0, a.note ?? null, nowIso], newDb);
       }
       report.sewing_addons = addons.length;
     }
@@ -273,7 +273,7 @@ async function main() {
       const batches = await readAllOld(oldDb, 'SELECT * FROM sewing_batches');
       for (const b of batches) {
         await dbRun('INSERT OR REPLACE INTO sewing_batches (id, user_id, name, status, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [b.id, pickUser(b.userId), b.name, b.status || 'active', b.note || null, b.createdAt || nowIso, nowIso], newDb);
+          [b.id, pickUser(b.userId), b.name, b.status ?? 'active', b.note ?? null, b.createdAt ?? nowIso, nowIso], newDb);
       }
       report.sewing_batches = batches.length;
     }
@@ -281,7 +281,7 @@ async function main() {
       const recs = await readAllOld(oldDb, 'SELECT * FROM sewing_records');
       for (const r of recs) {
         await dbRun('INSERT OR REPLACE INTO sewing_records (id, user_id, worker_id, batch_id, date, photos, total_amount, note, settle_status, settle_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          [r.id, pickUser(r.userId), r.workerId, r.batchId || null, r.date, r.photos || '[]', r.totalAmount || 0, r.note || null, r.settleStatus || 'pending', r.settleDate || null, r.createdAt || nowIso, nowIso], newDb);
+          [r.id, pickUser(r.userId), r.workerId, r.batchId ?? null, r.date, r.photos ?? '[]', r.totalAmount ?? 0, r.note ?? null, r.settleStatus ?? 'pending', r.settleDate ?? null, r.createdAt ?? nowIso, nowIso], newDb);
       }
       report.sewing_records = recs.length;
     }
@@ -289,7 +289,7 @@ async function main() {
       const lines = await readAllOld(oldDb, 'SELECT * FROM sewing_record_lines');
       for (const l of lines) {
         await dbRun('INSERT OR REPLACE INTO sewing_record_lines (id, record_id, user_id, part_id, quantity, part_unit_price, addon_ids, addon_total_price, line_total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          [l.id, l.recordId, pickUser(l.userId), l.partId, l.quantity || 1, l.partUnitPrice || 0, l.addonIds || '[]', l.addonTotalPrice || 0, l.lineTotal || 0], newDb);
+          [l.id, l.recordId, pickUser(l.userId), l.partId, l.quantity ?? 1, l.partUnitPrice ?? 0, l.addonIds ?? '[]', l.addonTotalPrice ?? 0, l.lineTotal ?? 0], newDb);
       }
       report.sewing_record_lines = lines.length;
     }
