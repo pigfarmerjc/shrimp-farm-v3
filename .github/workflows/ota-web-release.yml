@@ -1,0 +1,46 @@
+name: Publish Web OTA Bundle (v3)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'frontend/src/**'
+      - 'frontend/index.html'
+      - 'frontend/package.json'
+
+jobs:
+  ota-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build Android Web Bundle
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build:android
+
+      - name: Package OTA zip
+        working-directory: frontend/dist
+        run: |
+          zip -r ../web-v3.0.${{ github.run_number }}.zip .
+
+      - name: Upload OTA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-ota-v3.0.${{ github.run_number }}
+          path: frontend/web-v3.0.${{ github.run_number }}.zip
+
+      - name: Push OTA Bundle to Cloud Server (if Secrets configured)
+        if: ${{ secrets.DEPLOY_URL != '' && secrets.DEPLOY_API_KEY != '' }}
+        run: |
+          curl -f -X POST "${{ secrets.DEPLOY_URL }}/api/app/ota/publish" \
+            -H "X-Deploy-Key: ${{ secrets.DEPLOY_API_KEY }}" \
+            -F "webVersion=3.0.${{ github.run_number }}" \
+            -F "releaseNotes=GitHub 自动推送线上热更新" \
+            -F "bundle=@frontend/web-v3.0.${{ github.run_number }}.zip"

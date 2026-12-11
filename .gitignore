@@ -1,0 +1,9 @@
+node_modules/
+backend/data/*.sqlite*
+backend/data/uploads/
+backend/data/ota/
+backend/public/
+frontend/dist/
+.env
+*.log
+.tmp-test/

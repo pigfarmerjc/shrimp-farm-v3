@@ -1,0 +1,44 @@
+{
+  "project": "shrimp-farm-v3",
+  "github": {
+    "owner": "pigfarmerjc",
+    "v1LegacyRepo": "https://github.com/pigfarmerjc/shrimp-farm-v1-legacy.git",
+    "v3Repo": "https://github.com/pigfarmerjc/shrimp-farm-v3.git"
+  },
+  "cloudServer": {
+    "provider": "Aliyun Lightweight Application Server",
+    "instanceName": "Docker-dnlu",
+    "region": "ap-northeast-2 (Seoul)",
+    "spec": "2 vCPU / 2 GiB RAM / 40 GiB Disk",
+    "publicIp": "43.108.59.112",
+    "apiPort": 5000,
+    "sshPort": 22987,
+    "sshUser": "root",
+    "sshPassword": "<请勿提交明文密码，请在本地或 GitHub Secrets 保存>",
+    "hostRootDir": "/var/shrimp-farm",
+    "hostDataDir": "/var/shrimp-farm/data",
+    "hostBackupDir": "/var/shrimp-farm/backups",
+    "v1DbPathInData": "/var/shrimp-farm/data/database.sqlite",
+    "v3DbPathInData": "/var/shrimp-farm/data/shrimp_v3.sqlite",
+    "uploadsPathInData": "/var/shrimp-farm/data/uploads",
+    "otaPathInData": "/var/shrimp-farm/data/ota"
+  },
+  "android": {
+    "appId": "com.shrimpfarm.v3",
+    "appName": "智慧虾塘",
+    "otaManifestEndpoint": "http://43.108.59.112:5000/api/app/version",
+    "otaPublishEndpoint": "http://43.108.59.112:5000/api/app/ota/publish"
+  },
+  "requiredGithubSecrets": [
+    "DEPLOY_URL",
+    "DEPLOY_API_KEY",
+    "DEPLOY_HOST",
+    "DEPLOY_PORT",
+    "DEPLOY_USER",
+    "DEPLOY_SSH_KEY",
+    "ANDROID_KEYSTORE_BASE64",
+    "ANDROID_KEYSTORE_PASS",
+    "ANDROID_KEY_ALIAS",
+    "ANDROID_KEY_PASS"
+  ]
+}

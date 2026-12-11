@@ -1,0 +1,17 @@
+{
+  "appId": "com.shrimpfarm.v3",
+  "appName": "智慧虾塘",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false
+    }
+  }
+}
