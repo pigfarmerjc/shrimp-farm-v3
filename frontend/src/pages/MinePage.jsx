@@ -16,6 +16,7 @@ export default function MinePage({
   onChangeWeatherLoc,
   onSyncNow,
   onMutate,
+  onOpenSewing,
   onLogout,
   notify
 }) {
@@ -25,7 +26,6 @@ export default function MinePage({
   const [showCatalog, setShowCatalog] = useState(false);
   const [showWeatherCfg, setShowWeatherCfg] = useState(false);
   const [showKnowledge, setShowKnowledge] = useState(false);
-  const [showSewing, setShowSewing] = useState(false);
 
   const [serverInput, setServerInput] = useState(() => getServerUrl());
   const [bootstrapInput, setBootstrapInput] = useState(() => getBootstrapUrl());
@@ -34,9 +34,6 @@ export default function MinePage({
   const [newFeedName, setNewFeedName] = useState('');
   const [newFeedPrice, setNewFeedPrice] = useState('185');
   const [newCostType, setNewCostType] = useState('');
-
-  // Sewing local view state (loaded on demand)
-  const [sewingEnabled, setSewingEnabled] = useState(() => localStorage.getItem('shrimp_v3_sewing_enabled') === 'true');
 
   const settings = dataset.settings || {};
   const feedProducts = Array.isArray(settings.shrimp_feed_products) && settings.shrimp_feed_products.length > 0
@@ -266,13 +263,9 @@ export default function MinePage({
         <button type="button" className="btn" style={{ justifyContent: 'flex-start' }} onClick={handleExportJson}>
           <Download size={17} color="var(--success)" /> 导出本地全量 JSON 备份
         </button>
-        <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 4px', fontSize: 14 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Scissors size={16} color="var(--expense)" /> 启用拓展工具：缝纫计件记账</span>
-          <input type="checkbox" checked={sewingEnabled} onChange={(e) => { setSewingEnabled(e.target.checked); localStorage.setItem('shrimp_v3_sewing_enabled', String(e.target.checked)); }} />
-        </label>
-        {sewingEnabled && (
-          <button type="button" className="btn btn-sm" onClick={() => setShowSewing(true)}>打开缝纫计件账本</button>
-        )}
+        <button type="button" className="btn" style={{ justifyContent: 'flex-start', borderColor: 'rgba(225,29,72,0.35)', color: '#E11D48' }} onClick={onOpenSewing}>
+          <Scissors size={17} /> 打开女工缝纫计件工作台
+        </button>
       </div>
 
       <button type="button" className="btn btn-danger" onClick={onLogout}>
@@ -295,17 +288,6 @@ export default function MinePage({
                   <div className="muted" style={{ marginTop: 4 }}>{desc}</div>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showSewing && (
-        <div className="sheet-mask" onClick={(e) => { if (e.target === e.currentTarget) setShowSewing(false); }}>
-          <div className="sheet">
-            <div className="sheet-head"><strong>缝纫计件拓展接口已保留</strong><button type="button" className="btn btn-sm" onClick={() => setShowSewing(false)}><X size={16} /></button></div>
-            <div className="sheet-body muted">
-              后端 `/api/sewing/*` 接口及迁移表结构均已完整保留在 v3 云端数据库中，如需使用完整缝纫录入界面，可在原 v2 组件无缝接入。
             </div>
           </div>
         </div>

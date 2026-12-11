@@ -7,3 +7,5 @@ frontend/dist/
 .env
 *.log
 .tmp-test/
+.tmp-preview/
+.tmp-sewing-test/

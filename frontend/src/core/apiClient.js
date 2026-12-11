@@ -165,3 +165,22 @@ export const authApi = {
   fetchWeather: (lat, lon) => apiFetch(`/weather?lat=${lat}&lon=${lon}`),
   searchLiterature: (q) => apiFetch(`/literature/search?q=${encodeURIComponent(q)}`).catch(() => [])
 };
+
+export const sewingApi = {
+  getWorkers: () => apiFetch('/sewing/workers'),
+  saveWorker: (w) => apiFetch('/sewing/workers', { method: 'POST', body: JSON.stringify(w) }),
+  deleteWorker: (id) => apiFetch(`/sewing/workers/${id}`, { method: 'DELETE' }),
+  getParts: () => apiFetch('/sewing/parts'),
+  savePart: (p) => apiFetch('/sewing/parts', { method: 'POST', body: JSON.stringify(p) }),
+  deletePart: (id) => apiFetch(`/sewing/parts/${id}`, { method: 'DELETE' }),
+  getAddons: () => apiFetch('/sewing/addons'),
+  saveAddon: (a) => apiFetch('/sewing/addons', { method: 'POST', body: JSON.stringify(a) }),
+  deleteAddon: (id) => apiFetch(`/sewing/addons/${id}`, { method: 'DELETE' }),
+  getBatches: () => apiFetch('/sewing/batches'),
+  saveBatch: (b) => apiFetch('/sewing/batches', { method: 'POST', body: JSON.stringify(b) }),
+  deleteBatch: (id) => apiFetch(`/sewing/batches/${id}`, { method: 'DELETE' }),
+  getRecords: () => apiFetch('/sewing/records'),
+  saveRecord: (r) => apiFetch('/sewing/records', { method: 'POST', body: JSON.stringify(r) }),
+  deleteRecord: (id) => apiFetch(`/sewing/records/${id}`, { method: 'DELETE' }),
+  settleRecords: (recordIds) => apiFetch('/sewing/settle', { method: 'POST', body: JSON.stringify({ recordIds }) })
+};

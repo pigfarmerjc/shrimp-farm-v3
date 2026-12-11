@@ -4,9 +4,9 @@ import { dbAll, dbRun } from '../db.js';
 import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
-
 const uid = (prefix, existing) => String(existing || '').trim() || `${prefix}-${randomUUID()}`;
 
+// ── Workers (女工) ─────────────────────────────────────────────────────────────
 router.get('/sewing/workers', authenticateToken, async (req, res) => {
   try {
     const rows = await dbAll('SELECT * FROM sewing_workers WHERE user_id = ? ORDER BY created_at ASC', [req.user.id]);
@@ -17,7 +17,7 @@ router.get('/sewing/workers', authenticateToken, async (req, res) => {
 router.post('/sewing/workers', authenticateToken, async (req, res) => {
   try {
     const { id, name, phone, note } = req.body;
-    if (!name?.trim()) return res.status(400).json({ error: '工人姓名不能为空。' });
+    if (!name?.trim()) return res.status(400).json({ error: '女工姓名不能为空。' });
     const wId = uid('sw-worker', id);
     const now = new Date().toISOString();
     await dbRun(
@@ -27,7 +27,7 @@ router.post('/sewing/workers', authenticateToken, async (req, res) => {
        WHERE sewing_workers.user_id = excluded.user_id`,
       [wId, req.user.id, name.trim(), phone || null, note || null, now.slice(0, 10), now]
     );
-    res.json({ message: '工人已保存', id: wId });
+    res.json({ message: '女工信息已保存', id: wId });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -38,6 +38,7 @@ router.delete('/sewing/workers/:id', authenticateToken, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// ── Parts (做工部位) ──────────────────────────────────────────────────────────
 router.get('/sewing/parts', authenticateToken, async (req, res) => {
   try {
     const rows = await dbAll('SELECT * FROM sewing_parts WHERE user_id = ? ORDER BY sort_order ASC, rowid ASC', [req.user.id]);
@@ -58,10 +59,82 @@ router.post('/sewing/parts', authenticateToken, async (req, res) => {
        WHERE sewing_parts.user_id = excluded.user_id`,
       [pId, req.user.id, name.trim(), Number(unitPrice) || 0, note || null, sortOrder || 0, now]
     );
-    res.json({ message: '工序已保存', id: pId });
+    res.json({ message: '做工部位已保存', id: pId });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+router.delete('/sewing/parts/:id', authenticateToken, async (req, res) => {
+  try {
+    const r = await dbRun('DELETE FROM sewing_parts WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+    res.json({ changes: r.changes });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── Addons (附加项) ───────────────────────────────────────────────────────────
+router.get('/sewing/addons', authenticateToken, async (req, res) => {
+  try {
+    const rows = await dbAll('SELECT * FROM sewing_addons WHERE user_id = ? ORDER BY rowid ASC', [req.user.id]);
+    res.json(rows.map((r) => ({ id: r.id, name: r.name, unitPrice: r.unit_price, note: r.note })));
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/sewing/addons', authenticateToken, async (req, res) => {
+  try {
+    const { id, name, unitPrice, note } = req.body;
+    if (!name?.trim()) return res.status(400).json({ error: '附加项名称不能为空。' });
+    const aId = uid('sw-addon', id);
+    const now = new Date().toISOString();
+    await dbRun(
+      `INSERT INTO sewing_addons (id, user_id, name, unit_price, note, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name=excluded.name, unit_price=excluded.unit_price, note=excluded.note, updated_at=excluded.updated_at
+       WHERE sewing_addons.user_id = excluded.user_id`,
+      [aId, req.user.id, name.trim(), Number(unitPrice) || 0, note || null, now]
+    );
+    res.json({ message: '附加项已保存', id: aId });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.delete('/sewing/addons/:id', authenticateToken, async (req, res) => {
+  try {
+    const r = await dbRun('DELETE FROM sewing_addons WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+    res.json({ changes: r.changes });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── Batches (款式批次) ────────────────────────────────────────────────────────
+router.get('/sewing/batches', authenticateToken, async (req, res) => {
+  try {
+    const rows = await dbAll('SELECT * FROM sewing_batches WHERE user_id = ? ORDER BY created_at DESC', [req.user.id]);
+    res.json(rows.map((r) => ({ id: r.id, name: r.name, status: r.status, note: r.note, createdAt: r.created_at })));
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/sewing/batches', authenticateToken, async (req, res) => {
+  try {
+    const { id, name, status, note } = req.body;
+    if (!name?.trim()) return res.status(400).json({ error: '款式批次名称不能为空。' });
+    const bId = uid('sw-batch', id);
+    const now = new Date().toISOString();
+    await dbRun(
+      `INSERT INTO sewing_batches (id, user_id, name, status, note, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name=excluded.name, status=excluded.status, note=excluded.note, updated_at=excluded.updated_at
+       WHERE sewing_batches.user_id = excluded.user_id`,
+      [bId, req.user.id, name.trim(), status || 'active', note || null, now, now]
+    );
+    res.json({ message: '款式批次已保存', id: bId });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.delete('/sewing/batches/:id', authenticateToken, async (req, res) => {
+  try {
+    const r = await dbRun('DELETE FROM sewing_batches WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+    res.json({ changes: r.changes });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── Records & Settlement (计件流水与结算) ───────────────────────────────────────
 router.get('/sewing/records', authenticateToken, async (req, res) => {
   try {
     const recs = await dbAll('SELECT * FROM sewing_records WHERE user_id = ? ORDER BY date DESC, created_at DESC', [req.user.id]);
@@ -86,7 +159,7 @@ router.get('/sewing/records', authenticateToken, async (req, res) => {
 router.post('/sewing/records', authenticateToken, async (req, res) => {
   const { id, workerId, batchId, date, photos, totalAmount, note, lines } = req.body;
   if (!workerId || !date || !Array.isArray(lines) || lines.length === 0) {
-    return res.status(400).json({ error: '工人、日期与明细不能为空。' });
+    return res.status(400).json({ error: '女工、日期与做工明细不能为空。' });
   }
   const rId = uid('sw-record', id);
   const now = new Date().toISOString();
@@ -104,11 +177,11 @@ router.post('/sewing/records', authenticateToken, async (req, res) => {
       await dbRun(
         `INSERT INTO sewing_record_lines (id, record_id, user_id, part_id, quantity, part_unit_price, addon_ids, addon_total_price, line_total)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [uid('sw-line', l.id), rId, req.user.id, l.partId, Number(l.quantity) || 1, Number(l.partUnitPrice) || 0, JSON.stringify(l.addonIds || []), Number(l.addonTotalPrice) || 0, Number(l.lineTotal) || 0]
+        [uid('sw-line', l.id), rId, req.user.id, l.partId, Number(l.quantity) || 1, Number(l.partUnitPrice) || 0, typeof l.addonIds === 'string' ? l.addonIds : JSON.stringify(l.addonIds || []), Number(l.addonTotalPrice) || 0, Number(l.lineTotal) || 0]
       );
     }
     await dbRun('COMMIT');
-    res.json({ message: '已保存', id: rId });
+    res.json({ message: '记账已保存', id: rId });
   } catch (err) {
     await dbRun('ROLLBACK').catch(() => {});
     res.status(500).json({ error: err.message });
@@ -118,7 +191,7 @@ router.post('/sewing/records', authenticateToken, async (req, res) => {
 router.post('/sewing/settle', authenticateToken, async (req, res) => {
   try {
     const ids = req.body?.recordIds;
-    if (!Array.isArray(ids) || ids.length === 0) return res.status(400).json({ error: '请选择记录。' });
+    if (!Array.isArray(ids) || ids.length === 0) return res.status(400).json({ error: '请选择结算记录。' });
     const now = new Date().toISOString();
     const r = await dbRun(
       `UPDATE sewing_records SET settle_status='settled', settle_date=?, updated_at=? WHERE id IN (${ids.map(() => '?').join(',')}) AND user_id=?`,

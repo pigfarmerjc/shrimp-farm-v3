@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MoonStar, Sun, Type, X } from 'lucide-react';
+import { MoonStar, Scissors, Sun, Type, X } from 'lucide-react';
 import BottomNav from './components/BottomNav';
 import LoginScreen from './components/LoginScreen';
 import QuickEntrySheet from './components/QuickEntrySheet';
@@ -13,6 +13,7 @@ import { loadInitialLocal, mutateOptimistic, syncWithServer } from './core/syncE
 import LedgerPage from './pages/LedgerPage';
 import MinePage from './pages/MinePage';
 import PondsPage from './pages/PondsPage';
+import SewingPage from './pages/SewingPage';
 import TodayPage from './pages/TodayPage';
 import { PRESET_LOCATIONS } from './utils/aquaculture';
 
@@ -207,9 +208,9 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 19 }}>🦐</span>
+          <span style={{ fontSize: 19 }}>{activeTab === 'sewing' ? '✂️' : '🦐'}</span>
           <strong style={{ fontSize: 16 }}>
-            {activeTab === 'today' ? '今天' : activeTab === 'ponds' ? (selectedPondId ? '塘口日记' : '塘口') : activeTab === 'ledger' ? '账本' : '我的'}
+            {activeTab === 'today' ? '今天' : activeTab === 'ponds' ? (selectedPondId ? '塘口日记' : '塘口') : activeTab === 'ledger' ? '账本' : activeTab === 'sewing' ? '女工计件' : '我的'}
           </strong>
           <span
             style={{ width: 8, height: 8, borderRadius: '50%', background: isOnline ? 'var(--success)' : 'var(--warning)' }}
@@ -219,6 +220,15 @@ export default function App() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button
+            type="button"
+            className="pill-btn"
+            style={activeTab === 'sewing' ? { borderColor: '#E11D48', color: '#E11D48', background: 'rgba(225,29,72,0.1)' } : {}}
+            onClick={() => setActiveTab((t) => (t === 'sewing' ? 'today' : 'sewing'))}
+            title="切换女工缝纫计件"
+          >
+            <Scissors size={13} /> {activeTab === 'sewing' ? '虾塘' : '女工'}
+          </button>
           <select className="pill-btn" value={systemYear} onChange={(e) => setSystemYear(Number(e.target.value))}>
             {yearList.map((y) => <option key={y} value={y}>{y}年</option>)}
           </select>
@@ -294,8 +304,17 @@ export default function App() {
             onChangeWeatherLoc={handleChangeWeatherLoc}
             onSyncNow={runSync}
             onMutate={handleMutate}
+            onOpenSewing={() => setActiveTab('sewing')}
             onLogout={async () => { await authApi.logout(); setSession(null); }}
             notify={notify}
+          />
+        )}
+
+        {activeTab === 'sewing' && (
+          <SewingPage
+            scopeKey={scopeKey}
+            notify={notify}
+            onBackToShrimp={() => setActiveTab('today')}
           />
         )}
       </main>

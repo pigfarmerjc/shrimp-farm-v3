@@ -261,6 +261,22 @@ async function main() {
       }
       report.sewing_parts = parts.length;
     }
+    if (tables.has('sewing_addons')) {
+      const addons = await readAllOld(oldDb, 'SELECT * FROM sewing_addons');
+      for (const a of addons) {
+        await dbRun('INSERT OR REPLACE INTO sewing_addons (id, user_id, name, unit_price, note, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+          [a.id, pickUser(a.userId), a.name, a.unitPrice || 0, a.note || null, nowIso], newDb);
+      }
+      report.sewing_addons = addons.length;
+    }
+    if (tables.has('sewing_batches')) {
+      const batches = await readAllOld(oldDb, 'SELECT * FROM sewing_batches');
+      for (const b of batches) {
+        await dbRun('INSERT OR REPLACE INTO sewing_batches (id, user_id, name, status, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [b.id, pickUser(b.userId), b.name, b.status || 'active', b.note || null, b.createdAt || nowIso, nowIso], newDb);
+      }
+      report.sewing_batches = batches.length;
+    }
     if (tables.has('sewing_records')) {
       const recs = await readAllOld(oldDb, 'SELECT * FROM sewing_records');
       for (const r of recs) {
