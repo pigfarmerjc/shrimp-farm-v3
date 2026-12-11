@@ -10,8 +10,10 @@
 | :--- | :--- |
 | 云厂商 / 地域 | 阿里云轻量应用服务器 · 韩国（首尔） |
 | 规格 | 2 vCPU / 2 GiB 内存 / 40 GiB 系统盘 / Docker 26.1.3 |
-| 公网 IP | `43.108.59.112`（业务端口 `5000`） |
-| SSH 连接 | `ssh -p 22987 root@43.108.59.112`（密码/私钥请存本地或密码管理器，勿明文入库） |
+| 公网地址 | `https://43.108.59.112/v3/`（Nginx 443 代理 `127.0.0.1:5001`；v1 旧版并行保留于 `https://43.108.59.112/` `127.0.0.1:5000`） |
+| 手机 APK 直链 | `https://43.108.59.112/v3/ota/shrimp-farm-v3.apk` |
+| SSH 连接 | `ssh -i ~/.ssh/weather_deploy -p 22987 root@43.108.59.112`（私钥鉴权，请勿明文入库） |
+| v3 部署目录 | `/var/shrimp-farm/v3/`（保留 `/var/shrimp-farm/src/` 供回滚） |
 | 宿主机唯一数据目录 | `/var/shrimp-farm/data/` |
 | v1 旧数据库文件 | `/var/shrimp-farm/data/database.sqlite`（只读源，导入时绝不破坏） |
 | v3 新数据库文件 | `/var/shrimp-farm/data/shrimp_v3.sqlite` |
@@ -46,7 +48,7 @@
 在 GitHub 私有仓库 `pigfarmerjc/shrimp-farm-v3` -> `Settings` -> `Secrets and variables` -> `Actions` 中添加：
 
 - **OTA 线上热更新 Secrets**：
-  - `DEPLOY_URL`：`http://43.108.59.112:5000`（如果以后换服务器，只需改这里）
+  - `DEPLOY_URL`：`https://43.108.59.112/v3`（如果以后换服务器，只需改这里）
   - `DEPLOY_API_KEY`：与服务器 `.env` 中 `DEPLOY_API_KEY` 一致
 - **可选 SSH 运维 Secrets**：
   - `DEPLOY_HOST` (`43.108.59.112`)、`DEPLOY_PORT` (`22987`)、`DEPLOY_USER` (`root`)、`DEPLOY_SSH_KEY`

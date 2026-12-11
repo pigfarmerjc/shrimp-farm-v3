@@ -8,12 +8,13 @@ export function normalizeUrl(url) {
 }
 
 export function getDefaultServerUrl() {
-  if (typeof window === 'undefined') return 'http://43.108.59.112:5000';
+  if (typeof window === 'undefined') return 'https://43.108.59.112/v3';
   const envUrl = import.meta.env?.VITE_API_BASE_URL;
   if (envUrl) return normalizeUrl(envUrl);
-  if (isNativeApp()) return 'http://43.108.59.112:5000';
-  const { protocol, hostname, port, origin } = window.location;
+  if (isNativeApp()) return 'https://43.108.59.112/v3';
+  const { protocol, hostname, port, origin, pathname } = window.location;
   if (port === '3000' || port === '5173') return `${protocol}//${hostname}:5000`;
+  if (pathname === '/v3' || pathname.startsWith('/v3/')) return `${origin}/v3`;
   return origin;
 }
 

@@ -9,3 +9,6 @@ frontend/dist/
 .tmp-test/
 .tmp-preview/
 .tmp-sewing-test/
+frontend/android/local.properties
+*.keystore
+*.jks

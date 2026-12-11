@@ -5,7 +5,7 @@ export default defineConfig(({ mode }) => {
   const isAndroid = mode === 'android';
   return {
     plugins: [react()],
-    base: isAndroid ? './' : '/',
+    base: './',
     build: {
       outDir: isAndroid ? 'dist' : '../backend/public',
       emptyOutDir: true
